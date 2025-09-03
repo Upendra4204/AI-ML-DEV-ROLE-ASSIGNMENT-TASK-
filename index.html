@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Name Matcher - Task 1</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+        .container {
+            width: 600px;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+        h1 { text-align: center; color: #333; }
+        input[type="text"] {
+            padding: 10px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .best-match {
+            padding: 12px;
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        table, th, td { border: 1px solid #ddd; }
+        th, td { padding: 8px; text-align: center; }
+        th { background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Name Matcher</h1>
+        <input type="text" id="nameInput" placeholder="Type a name...">
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const input = document.getElementById("nameInput");
+        const resultsDiv = document.getElementById("results");
+
+        input.addEventListener("input", async () => {
+            const query = input.value.trim();
+            if (!query) {
+                resultsDiv.innerHTML = "";
+                return;
+            }
+
+            const res = await fetch(`/suggest?query=${query}`);
+            const data = await res.json();
+
+            if (!data.best_match.name) {
+                resultsDiv.innerHTML = "<p>No matches found.</p>";
+                return;
+            }
+
+            let html = `
+                <div class="best-match">
+                    <h3>✅ Best Match</h3>
+                    <p><strong>${data.best_match.name}</strong> (score: ${data.best_match.score})</p>
+                </div>
+                <h3>📋 Other Matches</h3>
+                <table>
+                    <tr><th>Name</th><th>Score</th></tr>
+            `;
+            data.other_matches.forEach(m => {
+                html += `<tr><td>${m.name}</td><td>${m.score}</td></tr>`;
+            });
+            html += "</table>";
+
+            resultsDiv.innerHTML = html;
+        });
+    </script>
+</body>
+</html>
